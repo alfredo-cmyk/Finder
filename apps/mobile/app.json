@@ -1,0 +1,66 @@
+{
+  "expo": {
+    "name": "Finder",
+    "slug": "finder-bluetooth",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "scheme": "finder",
+    "userInterfaceStyle": "automatic",
+    "splash": {
+      "image": "./assets/splash.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#0ea5e9"
+    },
+    "assetBundlePatterns": ["**/*"],
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "com.finder.bluetooth",
+      "infoPlist": {
+        "NSBluetoothAlwaysUsageDescription": "Finder uses Bluetooth to scan for and locate nearby devices.",
+        "NSBluetoothPeripheralUsageDescription": "Finder uses Bluetooth to connect to devices to read their information.",
+        "NSLocationWhenInUseUsageDescription": "Finder uses your location to tag where you found devices, improving accuracy over time.",
+        "NSMicrophoneUsageDescription": "Finder uses the microphone for audio-based distance ranging (optional feature)."
+      },
+      "UIBackgroundModes": ["bluetooth-central"]
+    },
+    "android": {
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#0ea5e9"
+      },
+      "package": "com.finder.bluetooth",
+      "permissions": [
+        "BLUETOOTH",
+        "BLUETOOTH_ADMIN",
+        "BLUETOOTH_SCAN",
+        "BLUETOOTH_CONNECT",
+        "ACCESS_FINE_LOCATION",
+        "ACCESS_COARSE_LOCATION",
+        "RECORD_AUDIO",
+        "INTERNET"
+      ]
+    },
+    "plugins": [
+      [
+        "react-native-ble-plx",
+        {
+          "isBackgroundEnabled": true,
+          "modes": ["peripheral", "central"],
+          "bluetoothAlwaysPermission": "Allow $(PRODUCT_NAME) to connect to bluetooth devices"
+        }
+      ],
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Allow Finder to use your location to improve device finding accuracy."
+        }
+      ]
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "your-eas-project-id"
+      }
+    }
+  }
+}

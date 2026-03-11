@@ -1,0 +1,116 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// ─── NextAuth Required Models ─────────────────────────────────────────────────
+
+model Account {
+  id                String  @id @default(cuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String?
+  access_token      String?
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String?
+  session_state     String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model User {
+  id            String          @id @default(cuid())
+  name          String?
+  email         String?         @unique
+  emailVerified DateTime?
+  image         String?
+  createdAt     DateTime        @default(now())
+  accounts      Account[]
+  sessions      Session[]
+  favorites     Favorite[]
+  feedbacks     DeviceFeedback[]
+}
+
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime
+
+  @@unique([identifier, token])
+}
+
+// ─── Application Models ───────────────────────────────────────────────────────
+
+model Favorite {
+  id          String   @id @default(cuid())
+  userId      String
+  deviceId    String
+  customName  String?
+  /// Detected type: "iphone" | "airtag" | "android" | etc.
+  deviceType  String?
+  /// Specific model string from GATT, e.g. "iPhone 13 mini"
+  deviceModel String?
+  lastSeen    DateTime @default(now())
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  user      User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  feedbacks DeviceFeedback[]
+
+  @@unique([userId, deviceId])
+  @@index([userId])
+}
+
+model DeviceFeedback {
+  id            String   @id @default(cuid())
+  userId        String
+  deviceId      String
+  favoriteId    String?
+  deviceType    String
+  /// RSSI at the moment the user pressed "Found It"
+  finalRssi     Float
+  /// Our estimated distance at the time of "Found It"
+  estimatedDist Float
+  /// Confirmed actual distance (0 = found it at ~0m)
+  actualDist    Float
+  lat           Float?
+  lng           Float?
+  /// JSON: {"ble": -65, "audio": 1.2, "wifi": -72}
+  signalSources String   @default("{}")
+  createdAt     DateTime @default(now())
+
+  user     User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  favorite Favorite? @relation(fields: [favoriteId], references: [id])
+
+  @@index([deviceId])
+  @@index([userId])
+}
+
+model CalibrationModel {
+  id          String   @id @default(cuid())
+  deviceType  String   @unique
+  /// Learned TxPower offset in dBm
+  txPowerAdj  Float    @default(0)
+  /// Learned path-loss exponent (default 2.0)
+  pathLossN   Float    @default(2.0)
+  sampleCount Int      @default(0)
+  updatedAt   DateTime @updatedAt
+}
